@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZNLA · First 30 Days Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,900;1,9..40,500&family=Playfair+Display:wght@700;800;900&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --cream:#FBF0E2;
+    --cream-2:#FFF8EE;
+    --ink:#3B1006;
+    --ink-soft:#8A5751;
+    --mauve:#A2666B;
+    --coral:#E57A62;
+    --orange:#FD8842;
+    --amber:#FC9E41;
+    --deep-amber:#FB7F24;
+    --sage-line:#F0C79B;
+    --green-ok:#748C4E;
+    --green-ok-light:#E7EEDA;
+    --warn:#B5622A;
+    --warn-light:#F3DEC7;
+  }
+  html,body{margin:0;padding:0;background:var(--cream);}
+  #z30-root h1,#z30-root h2,#z30-root h3,#z30-root .z30-card h3{
+    font-family:'Playfair Display', Georgia, serif;
+    font-weight:800;
+  }
+  #z30-root *{box-sizing:border-box;}
+  #z30-root{
+    font-family:'DM Sans',system-ui,sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    border-radius:20px;
+    padding:0;
+    max-width:820px;
+    margin:0 auto;
+    line-height:1.5;
+  }
+  #z30-root h1,#z30-root h2,#z30-root h3{
+    font-weight:900;
+    letter-spacing:-0.01em;
+    margin:0;
+    color:var(--ink);
+  }
+  .z30-header{
+    padding:34px 26px 44px;
+    background:linear-gradient(165deg,var(--mauve) 0%, var(--coral) 42%, var(--orange) 72%, var(--amber) 100%);
+    border-radius:20px 20px 0 0;
+    position:relative;
+    overflow:hidden;
+  }
+  .z30-header-inner{position:relative;z-index:2;}
+  .z30-plane{
+    position:absolute;top:16px;right:18px;width:96px;height:58px;
+    color:var(--ink);opacity:.75;pointer-events:none;z-index:1;
+  }
+  .z30-palms{
+    position:absolute;left:0;right:0;bottom:-6px;width:100%;height:58px;
+    color:var(--ink);opacity:.22;pointer-events:none;z-index:1;
+  }
+  .z30-scallop{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:15px;z-index:3;display:block;}
+  .z30-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-bottom:6px;}
+  .z30-header h1{font-size:32px;color:var(--ink);}
+  .z30-header p{margin:9px 0 0;color:var(--ink);opacity:.88;font-size:14.5px;max-width:520px;}
+  .z30-motto{margin-top:11px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);opacity:.7;}
+
+  .z30-progress-wrap{display:flex;align-items:center;gap:14px;margin-top:20px;}
+  .z30-stamp{
+    flex:0 0 auto;width:64px;height:64px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;position:relative;
+    border:3px dashed var(--ink);background:rgba(255,248,238,.55);
+    transform:rotate(-6deg);
+  }
+  .z30-stamp-inner{position:relative;z-index:2;text-align:center;transform:rotate(6deg);}
+  .z30-stamp-pct{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--ink);line-height:1;}
+  .z30-stamp-label{font-size:7px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);opacity:.75;margin-top:1px;}
+  .z30-progress-text{font-size:12.5px;color:var(--ink);opacity:.85;max-width:320px;}
+  .z30-progress-text b{font-weight:800;}
+
+  .z30-body{padding:24px 26px 30px;}
+
+  .z30-section{margin-bottom:22px;}
+  .z30-section > h3{font-size:15px;margin-bottom:4px;}
+  .z30-section-sub{font-size:12.5px;color:var(--ink-soft);margin:0 0 12px;}
+
+  .z30-visa-select{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .z30-visa-pill{
+    font-family:inherit;cursor:pointer;text-align:left;border-radius:12px;
+    border:1.5px solid var(--sage-line);background:var(--cream-2);color:var(--ink);
+    padding:8px 12px;flex:1 1 150px;min-width:130px;transition:all .12s ease;
+  }
+  .z30-visa-pill:hover{border-color:var(--orange);}
+  .z30-visa-pill-label{display:block;font-weight:700;font-size:12px;letter-spacing:.01em;}
+  .z30-visa-pill-sub{display:block;font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:1px;}
+  .z30-visa-active{background:var(--deep-amber);border-color:var(--deep-amber);}
+  .z30-visa-active .z30-visa-pill-label,.z30-visa-active .z30-visa-pill-sub{color:var(--cream-2);}
+
+  .z30-phase-track{position:relative;}
+  .z30-phase-track::before{
+    content:'';position:absolute;left:29px;top:26px;bottom:26px;width:0;
+    border-left:2px dashed var(--sage-line);z-index:0;
+  }
+  .z30-phase{
+    background:var(--cream-2);border:1px solid var(--sage-line);border-radius:14px;margin-bottom:12px;overflow:hidden;
+    position:relative;z-index:1;
+  }
+  .z30-phase-head{display:flex;align-items:center;gap:12px;padding:14px 14px;cursor:pointer;user-select:none;}
+  .z30-phase-num{
+    flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--sage-line);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;
+    border:1px solid var(--sage-line);
+  }
+  .z30-phase-titles{flex:1;min-width:0;}
+  .z30-phase-day{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);display:block;}
+  .z30-phase-title{font-weight:700;font-size:14.5px;color:var(--ink);}
+  .z30-phase-progress-mini{width:60px;height:6px;border-radius:4px;background:var(--sage-line);overflow:hidden;flex:0 0 auto;}
+  .z30-phase-progress-mini > div{height:100%;background:var(--deep-amber);}
+  .z30-phase-caret{font-size:12px;color:var(--ink-soft);transition:transform .15s ease;flex:0 0 auto;}
+  .z30-phase-items{padding:0 14px 12px 14px;display:none;}
+  .z30-phase.z30-open .z30-phase-items{display:block;}
+  .z30-phase.z30-open .z30-phase-caret{transform:rotate(90deg);}
+  .z30-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:13.5px;color:var(--ink);border-top:1px solid var(--sage-line);}
+  .z30-item:first-child{border-top:none;}
+  .z30-item input[type="checkbox"]{margin-top:2px;width:17px;height:17px;accent-color:var(--deep-amber);flex:0 0 auto;cursor:pointer;}
+  .z30-item label{cursor:pointer;flex:1;}
+  .z30-item.z30-checked label{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--orange);}
+
+  .z30-note{
+    border-radius:14px;padding:16px 18px;margin-bottom:16px;font-size:13.5px;line-height:1.6;
+  }
+  .z30-note h4{font-family:'Playfair Display',serif;font-weight:800;font-size:14.5px;margin:0 0 8px;color:var(--ink);}
+  .z30-note ul{margin:0;padding-left:18px;}
+  .z30-note li{margin-bottom:5px;}
+  .z30-note-calm{background:var(--green-ok-light);color:#3f4d2a;}
+  .z30-note-calm h4{color:#4c5c34;}
+  .z30-note-warn{background:var(--warn-light);color:#6b3a13;}
+  .z30-note-warn h4{color:#7a4318;}
+  .z30-note-mauve{background:var(--cream-2);border:1.5px solid var(--sage-line);color:var(--ink);}
+
+  .z30-postcard{
+    margin-top:6px;background:linear-gradient(165deg,var(--mauve) 0%, var(--coral) 45%, var(--amber) 100%);
+    border-radius:14px;padding:22px 22px 20px;color:var(--ink);position:relative;overflow:hidden;
+  }
+  .z30-postcard::before{
+    content:'';position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:50%;
+    border:2px dashed var(--ink);opacity:.4;
+  }
+  .z30-postcard p{font-family:'Playfair Display',serif;font-weight:700;font-size:16.5px;line-height:1.5;margin:0;max-width:420px;}
+  .z30-postcard .z30-sign{margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.8;}
+
+  .z30-reset{margin-top:8px;background:none;border:1px solid var(--sage-line);color:var(--ink-soft);font-family:inherit;font-size:12px;padding:6px 12px;border-radius:20px;cursor:pointer;}
+  .z30-reset:hover{border-color:var(--warn);color:var(--warn);}
+
+  .z30-footer{margin-top:18px;padding:14px 16px;background:var(--cream-2);border:1px solid var(--sage-line);border-radius:12px;font-size:11.5px;color:var(--ink-soft);line-height:1.6;}
+
+  @media (max-width:520px){
+    .z30-header{padding:22px 18px 18px;}
+    .z30-body{padding:18px 18px 26px;}
+    .z30-progress-text{max-width:220px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="z30-root">
+  <div id="z30-mount"></div>
+</div>
+
+<script>
+(function(){
+
+var PHASES = [
+  { day:'Pre-flight', name:'Before You Land', items:[
+    'Screenshot your I-20 and email it to yourself',
+    'Screenshot your passport photo page and visa',
+    "Save your DSO's name, office hours, and email",
+    'Know where you\'re sleeping night one',
+    'Save your flight confirmation number somewhere easy to find',
+    'Download Google Maps and a US carrier app (AT&T / T-Mobile / Verizon)'
+  ]},
+  { day:'Day 1–2', name:"Land, Sleep, Don't Decide Anything Yet", items:[
+    'Get through customs and baggage claim',
+    'Get to your sleeping spot',
+    'Eat something familiar or comforting',
+    'Text home that you landed safe',
+    "Sleep. Actually sleep — don't \"just check one thing\" first"
+  ]},
+  { day:'Day 3–5', name:'The Immediate Survival Setup', items:[
+    "Check in at your school's international student office",
+    "Confirm your SEVIS is active and get your DSO's direct contact",
+    'Open a bank account (passport + I-20 + proof of address)',
+    'Get a debit card and download the banking app',
+    'Get a prepaid SIM — month-to-month, no 2-year contract',
+    "Ask about your school's student transit pass before buying anything else"
+  ]},
+  { day:'Week 2', name:'Administrative & Safety', items:[
+    'Check your school email for health insurance enrollment details',
+    'Find your student health center and the nearest ER',
+    "Write down your copay and deductible somewhere you'll remember",
+    'Scan and back up your passport, visa, I-20, and admission letter',
+    'Book a DMV appointment early if you want a CA ID — lines move slow',
+    'Learn your safest route home after dark'
+  ]},
+  { day:'Week 3', name:'Money & Stability', items:[
+    'Write out a rough 3-month budget: housing, food, transit, phone, extra',
+    'Ask your school about a food pantry or emergency student fund',
+    'Ask about free student counseling',
+    'Talk to your DSO about on-campus work options',
+    'Confirm with your DSO before you ever consider off-campus work'
+  ]},
+  { day:'Week 4', name:'Start Feeling Like You Live Here', items:[
+    'Find one coffee shop, one study spot, one meal that feels like home',
+    'Talk to one person who actually gets it',
+    "Join your school's international student group or a local community",
+    "Follow ZNLA so you've got backup for what's next",
+    'Double-check your I-20 matches your program and note your graduation date'
+  ]}
+];
+
+var CATEGORIES = [
+  {id:'student', label:'F-1 / M-1 / J-1', sub:'Student'},
+  {id:'worker', label:'H-1B / L-1 / O-1 / TN / E-2', sub:'Work visa'},
+  {id:'dependent', label:'H-4 / L-2 / F-2 / J-2', sub:'Dependent'},
+  {id:'visiting', label:'B-1 / B-2 / Other', sub:'Visiting'}
+];
+
+var VISA_OVERRIDES = {
+  worker: {
+    '0-0': 'Screenshot your visa approval notice (I-797) and email it to yourself',
+    '0-2': "Save your employer's HR or immigration contact's name and email",
+    '2-0': 'Check in with HR — confirm your start date and any onboarding paperwork',
+    '2-1': 'Confirm your I-94 record is correct at i94.cbp.gov and save a copy',
+    '2-2': 'Open a bank account (passport + I-797/visa approval + proof of address)',
+    '2-5': 'Look into a TAP card or monthly transit pass before buying single rides',
+    '3-0': 'Check your offer letter or HR portal for health insurance enrollment details and deadlines',
+    '3-1': 'Find your nearest urgent care and ER',
+    '3-3': 'Scan and back up your passport, visa, I-797 approval notice, and offer letter',
+    '4-1': "Look up local food banks or community assistance — no shame in it, it's what they're there for",
+    '4-2': 'Check if your employer offers an EAP (employee assistance program) with free counseling sessions',
+    '4-3': "Confirm your job title and duties match what's on your visa petition",
+    '4-4': 'Confirm with your employer or immigration attorney before taking any side work or freelance gigs',
+    '5-4': 'Double-check your visa approval notice matches your actual job title and note your status expiration date'
+  },
+  dependent: {
+    '0-0': 'Screenshot your visa approval notice and email it to yourself',
+    '0-2': "Save the contact info for whoever's handling your primary visa holder's paperwork (HR, DSO, or attorney)",
+    '2-0': "Confirm your primary visa holder's check-in is done — their status affects yours",
+    '2-1': "Confirm your I-94 record is correct and matches your primary visa holder's status",
+    '2-2': 'Open a bank account (passport + visa approval notice + proof of address)',
+    '2-5': 'Look into a TAP card or monthly transit pass before buying single rides',
+    '3-0': "Confirm you're added to your primary visa holder's health insurance plan",
+    '3-1': 'Find your nearest urgent care and ER',
+    '3-3': 'Scan and back up your passport, visa, and any linked petition documents',
+    '4-1': "Look up local food banks or community assistance — no shame in it, it's what they're there for",
+    '4-2': 'Look up low-cost counseling options — many LA clinics offer sliding-scale rates',
+    '4-3': "Confirm whether your visa type allows you to work at all — many don't without separate authorization",
+    '4-4': 'Confirm with an immigration attorney before taking any paid work',
+    '5-4': "Double-check your status is tied correctly to your primary visa holder's and note the expiration date"
+  },
+  visiting: {
+    '0-0': 'Screenshot your visa page and I-94 record and email it to yourself',
+    '0-2': "Save the contact info for whoever invited or is hosting you, plus your embassy's number just in case",
+    '2-0': "Confirm your host or sponsor knows you've landed, if applicable",
+    '2-1': 'Confirm your I-94 record and know your exact authorized stay date',
+    '2-2': "Open a bank account if you'll be here a while (passport + visa + proof of address — some banks limit options for short stays)",
+    '2-5': 'Look into a TAP card or day passes before buying single rides',
+    '3-0': "Confirm your travel insurance covers you here — most visas don't include US healthcare",
+    '3-1': 'Find your nearest urgent care and ER',
+    '3-3': 'Scan and back up your passport, visa, and I-94 record',
+    '4-1': 'Look up local food banks or community assistance if needed — no shame in it',
+    '4-2': 'Look up low-cost counseling options — many LA clinics offer sliding-scale rates',
+    '4-3': "Remember: most visiting visas don't allow any paid work in the US",
+    '4-4': "Don't take paid work of any kind — it can jeopardize your status and future visas",
+    '5-4': 'Note your exact authorized-stay expiration date — overstaying even one day has consequences'
+  }
+};
+
+var DSO_PANEL = {
+  student: { title:'Your DSO is your first call for', items:[
+    'Working — on-campus, off-campus, CPT, OPT','Traveling outside the US','Changing schools or majors','"Is this allowed?" — always ask before you assume'
+  ]},
+  worker: { title:'Your HR or immigration attorney is your first call for', items:[
+    'Any change in job title, duties, or work location','Traveling outside the US while your petition is pending','Changing employers','"Is this allowed?" — always ask before you assume'
+  ]},
+  dependent: { title:"Your primary visa holder's HR/DSO or an immigration attorney is your first call for", items:[
+    "Any change to their status — it affects yours",'Whether you\'re allowed to work at all','Traveling outside the US','"Is this allowed?" — always ask before you assume'
+  ]},
+  visiting: { title:'Your embassy or a licensed immigration attorney is your first call for', items:[
+    'Extending your authorized stay',"Any paid work — most visiting visas don't allow it",'Changing your travel plans','"Is this allowed?" — always ask before you assume'
+  ]}
+};
+
+var mount = document.getElementById('z30-mount');
+var STORAGE_KEY = 'znla-first30-progress';
+var state = {phase:{}, category:'student'};
+
+function esc(s){
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function itemText(pi, ii){
+  var base = PHASES[pi].items[ii];
+  var cat = state.category || 'student';
+  if(cat === 'student') return base;
+  var map = VISA_OVERRIDES[cat];
+  var key = pi+'-'+ii;
+  return (map && map[key]) || base;
+}
+
+function totalItems(){
+  var n = 0;
+  PHASES.forEach(function(p){ n += p.items.length; });
+  return n;
+}
+function checkedCount(){
+  var n = 0;
+  PHASES.forEach(function(p,pi){
+    p.items.forEach(function(it,ii){ if(state.phase[pi+'-'+ii]) n++; });
+  });
+  return n;
+}
+
+function loadState(cb){
+  if(!window.storage){ cb(); return; }
+  window.storage.get(STORAGE_KEY).then(function(res){
+    if(res && res.value){
+      try{ state = JSON.parse(res.value); }catch(e){ state = {phase:{}, category:'student'}; }
+      if(!state.category) state.category = 'student';
+      if(!state.phase) state.phase = {};
+    }
+    cb();
+  }).catch(function(){ cb(); });
+}
+function saveState(){
+  if(!window.storage) return;
+  window.storage.set(STORAGE_KEY, JSON.stringify(state)).catch(function(){});
+}
+
+function refreshStamp(){
+  var total = totalItems();
+  var done = checkedCount();
+  var pct = total ? Math.round(done/total*100) : 0;
+  var pctEl = document.getElementById('z30-stamp-pct');
+  var textEl = document.getElementById('z30-progress-text');
+  if(pctEl) pctEl.textContent = pct+'%';
+  if(textEl) textEl.innerHTML = '<b>'+done+' of '+total+'</b> settled in. Every checkbox is a little more solid ground.';
+}
+function refreshPhaseBar(pi){
+  var p = PHASES[pi];
+  var pDone = 0;
+  p.items.forEach(function(it,ii){ if(state.phase[pi+'-'+ii]) pDone++; });
+  var pPct = p.items.length ? Math.round(pDone/p.items.length*100) : 0;
+  var bar = mount.querySelector('.z30-phase[data-phase="'+pi+'"] .z30-phase-progress-mini > div');
+  if(bar) bar.style.width = pPct+'%';
+}
+
+function render(){
+  var total = totalItems();
+  var done = checkedCount();
+  var pct = total ? Math.round(done/total*100) : 0;
+
+  var html = '';
+  html += '<div class="z30-header">';
+  html += '<svg class="z30-plane" viewBox="0 0 100 60" aria-hidden="true"><path d="M6,50 C30,54 55,40 78,14" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/><path d="M78,14 l11,-7 l-3,10 l8,1 l-10,7 l1,10 l-9,-6 z" fill="currentColor"/></svg>';
+  html += '<svg class="z30-palms" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><defs><g id="z30-palm"><path d="M0,80 C2,50 8,32 14,18" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14,18 C-8,6 -26,8 -42,-4" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14,18 C-2,2 -6,-12 0,-24" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14,18 C20,-2 32,-12 46,-18" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14,18 C26,6 44,4 62,10" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/></g></defs><use href="#z30-palm" x="50" y="50" transform="scale(1.1)"/><use href="#z30-palm" x="480" y="45" transform="scale(1.25)"/><use href="#z30-palm" x="580" y="55" transform="scale(0.7)"/></svg>';
+  html += '<svg class="z30-scallop" viewBox="0 0 600 15" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="z30-scallop-pat" width="22" height="15" patternUnits="userSpaceOnUse"><circle cx="11" cy="0" r="11" fill="#FBF0E2"/></pattern></defs><rect width="600" height="15" fill="url(#z30-scallop-pat)"/></svg>';
+  html += '<div class="z30-header-inner">';
+  html += '<div class="z30-eyebrow">✦ ZNLA · You Just Landed</div>';
+  html += '<h1>First 30 Days</h1>';
+  html += '<p>Your survival map from touchdown to stable — built for every visa type, not just students. Check things off as you go — you don\'t have to hold all of this in your head. 👑</p>';
+  html += '<div class="z30-motto">✈ new place · new chapter · same you.</div>';
+  html += '<div class="z30-progress-wrap">';
+  html += '<div class="z30-stamp"><div class="z30-stamp-inner"><div class="z30-stamp-pct" id="z30-stamp-pct">'+pct+'%</div><div class="z30-stamp-label">Settled</div></div></div>';
+  html += '<div class="z30-progress-text" id="z30-progress-text"><b>'+done+' of '+total+'</b> settled in. Every checkbox is a little more solid ground.</div>';
+  html += '</div>';
+  html += '</div></div>';
+
+  html += '<div class="z30-body">';
+
+  html += '<div class="z30-section"><h3>✅ Your checklist</h3><div class="z30-section-sub">Pick what fits you, then work through each phase in order — tap one to expand it. Nothing here has to happen fast.</div>';
+  html += '<div class="z30-visa-select">';
+  CATEGORIES.forEach(function(c){
+    var active = (state.category||'student') === c.id;
+    html += '<button type="button" class="z30-visa-pill'+(active?' z30-visa-active':'')+'" data-cat="'+c.id+'"><span class="z30-visa-pill-label">'+esc(c.label)+'</span><span class="z30-visa-pill-sub">'+esc(c.sub)+'</span></button>';
+  });
+  html += '</div>';
+  html += '<div class="z30-phase-track">';
+  PHASES.forEach(function(p, pi){
+    var pDone = 0;
+    p.items.forEach(function(it,ii){ if(state.phase[pi+'-'+ii]) pDone++; });
+    var pPct = p.items.length ? Math.round(pDone/p.items.length*100) : 0;
+    html += '<div class="z30-phase" data-phase="'+pi+'">';
+    html += '<div class="z30-phase-head">';
+    html += '<div class="z30-phase-num">'+(pi+1)+'</div>';
+    html += '<div class="z30-phase-titles"><span class="z30-phase-day">'+esc(p.day)+'</span><span class="z30-phase-title">'+esc(p.name)+'</span></div>';
+    html += '<div class="z30-phase-progress-mini"><div style="width:'+pPct+'%"></div></div>';
+    html += '<div class="z30-phase-caret">&#9656;</div>';
+    html += '</div>';
+    html += '<div class="z30-phase-items">';
+    p.items.forEach(function(it, ii){
+      var checked = !!state.phase[pi+'-'+ii];
+      var cid = 'z30-p'+pi+'-'+ii;
+      html += '<div class="z30-item'+(checked?' z30-checked':'')+'">';
+      html += '<input type="checkbox" id="'+cid+'" data-phase-item="'+pi+'-'+ii+'" '+(checked?'checked':'')+'>';
+      html += '<label for="'+cid+'">'+esc(itemText(pi, ii))+'</label>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="z30-note z30-note-calm"><h4>This is normal</h4>';
+  html += "<ul><li>You'll feel lonely. You'll miss home. You might have a small breakdown in a grocery store over cereal — that's not failure, that's immigration.</li>";
+  html += "<li>If it takes longer than 4 weeks to feel settled, that's normal too. You're learning a country while figuring out where to live in it.</li>";
+  html += "<li>Your worth isn't your visa status. You belong here because you're here.</li></ul></div>";
+
+  html += '<div class="z30-note z30-note-warn"><h4>⚠ Scams to avoid</h4><ul>';
+  html += '<li>Someone wants rent money before you\'ve seen the apartment → no.</li>';
+  html += '<li>A "government official" calls asking for gift cards → hang up.</li>';
+  html += '<li>A job offer that requires payment upfront → scam.</li>';
+  html += '<li>Anyone promising to "fix" your visa for cash → fraud. If it feels off, it probably is.</li>';
+  html += '</ul></div>';
+
+  var dsoInfo = DSO_PANEL[state.category || 'student'] || DSO_PANEL.student;
+  html += '<div class="z30-note z30-note-mauve"><h4>'+esc(dsoInfo.title)+'</h4><ul>';
+  dsoInfo.items.forEach(function(it){ html += '<li>'+esc(it)+'</li>'; });
+  html += '</ul></div>';
+
+  html += '<div class="z30-postcard"><p>"You made it here. That took guts. The next 30 days are about getting stable, not perfect. You\'re building a new life — give yourself grace."</p><div class="z30-sign">— ZNLA, your big sis online</div></div>';
+
+  html += '<button class="z30-reset" id="z30-reset">Reset my checklist</button>';
+
+  html += '<div class="z30-footer">This is general guidance from lived experience, not legal advice. For anything about your specific visa, status, or timeline, always check with your school\'s DSO, your employer\'s immigration counsel, or a licensed immigration attorney.</div>';
+
+  html += '</div>';
+
+  mount.innerHTML = html;
+
+  mount.querySelectorAll('[data-cat]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.category = btn.getAttribute('data-cat');
+      saveState();
+      render();
+    });
+  });
+
+  mount.querySelectorAll('.z30-phase-head').forEach(function(h){
+    h.addEventListener('click', function(){
+      h.parentElement.classList.toggle('z30-open');
+    });
+  });
+  var phaseEls = mount.querySelectorAll('.z30-phase');
+  var opened = false;
+  phaseEls.forEach(function(pe){
+    var pi = pe.getAttribute('data-phase');
+    var allDone = PHASES[pi].items.every(function(it,ii){ return state.phase[pi+'-'+ii]; });
+    if(!allDone && !opened){ pe.classList.add('z30-open'); opened = true; }
+  });
+  if(!opened && phaseEls.length) phaseEls[0].classList.add('z30-open');
+
+  mount.querySelectorAll('[data-phase-item]').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var key = cb.getAttribute('data-phase-item');
+      state.phase[key] = cb.checked;
+      cb.closest('.z30-item').classList.toggle('z30-checked', cb.checked);
+      var pi = key.split('-')[0];
+      refreshPhaseBar(pi);
+      refreshStamp();
+      saveState();
+    });
+  });
+
+  document.getElementById('z30-reset').addEventListener('click', function(){
+    if(!confirm('Reset all progress on your First 30 Days checklist?')) return;
+    state = {phase:{}, category: state.category || 'student'};
+    saveState();
+    render();
+  });
+}
+
+loadState(render);
+
+})();
+</script>
+
+</body>
+</html>
