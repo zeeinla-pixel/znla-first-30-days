@@ -127,6 +127,14 @@
   .z30-item input[type="checkbox"]{margin-top:2px;width:17px;height:17px;accent-color:var(--deep-amber);flex:0 0 auto;cursor:pointer;}
   .z30-item label{cursor:pointer;flex:1;}
   .z30-item.z30-checked label{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--orange);}
+  .z30-item{flex-wrap:wrap;}
+  .z30-item-main{display:flex;gap:10px;align-items:flex-start;flex:1 1 100%;}
+  .z30-cta-btn{margin:6px 0 2px 27px;display:inline-flex;align-items:center;gap:5px;background:var(--deep-amber);color:var(--cream-2);font-family:inherit;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:16px;border:none;cursor:pointer;}
+  .z30-cta-btn:hover{background:var(--warn);}
+  .z30-cta-panel{display:none;margin:6px 0 4px 27px;background:var(--cream-2);border:1px solid var(--sage-line);border-radius:10px;padding:10px 12px;flex:1 1 100%;}
+  .z30-cta-panel.z30-cta-open{display:block;}
+  .z30-cta-step{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:12.5px;line-height:1.4;color:var(--ink);}
+  .z30-cta-step .z30-cta-num{flex-shrink:0;width:15px;height:15px;border-radius:50%;background:var(--deep-amber);color:var(--cream-2);font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;}
 
   .z30-note{
     border-radius:14px;padding:16px 18px;margin-bottom:16px;font-size:13.5px;line-height:1.6;
@@ -278,6 +286,24 @@ var VISA_OVERRIDES = {
   }
 };
 
+var CTA_STEPS = {
+  '0-0': ["Take the screenshot now, before you forget.", "Email it to yourself with the subject 'I-20 backup' so it's searchable later."],
+  '0-2': ["Find your DSO's name and email on your school's international office page.", "Save their office hours somewhere you'll actually see them, like your phone notes."],
+  '2-0': ["Ask at the front desk for the international student office specifically.", "Bring your passport, I-20, and admission letter with you."],
+  '2-1': ["Ask your DSO to confirm your SEVIS status is active while you're there.", "Get their direct email, not just the general office line."],
+  '2-2': ["Bring your passport, I-20, and a proof-of-address document (school letter works if you don't have a lease yet).", "Ask specifically for a no-monthly-fee student checking account."],
+  '2-4': ["Compare 2 prepaid carriers before committing — look for no-contract monthly plans.", "Buy a SIM only, not a phone, if you brought one from home."],
+  '2-5': ["Ask at your school's transit office before buying single rides — a pass is usually cheaper long-term.", "Bring your student ID; most passes require it."],
+  '3-0': ["Search your school email for 'health insurance' or check your student portal.", "Note the enrollment deadline immediately — most plans have a hard cutoff."],
+  '3-1': ["Search '[your school] student health center' to find the nearest one.", "Save the nearest ER's address in your maps app now, before you need it."],
+  '3-3': ["Take clear photos or scans of each document.", "Upload them to a cloud folder (Drive/iCloud) and keep one local copy too."],
+  '3-4': ["Check your state DMV site for appointment wait times before picking a date.", "Bring your passport, I-20, and proof of address to the appointment."],
+  '4-0': ["List your fixed costs first: rent, phone, transit.", "Leave a buffer category for the unexpected — don't budget to zero."],
+  '4-1': ["Ask your school's international office if there's a food pantry or emergency fund.", "There's no shame in using it — that's exactly what it's there for."],
+  '4-3': ["Book time with your DSO specifically to ask about on-campus work options.", "Don't take any off-campus work before this conversation happens."],
+  '5-2': ["Search Facebook or your school portal for an international student group.", "Go to one event even if it feels awkward — it gets easier after the first one."]
+};
+
 var DSO_PANEL = {
   student: { title:'Your DSO is your first call for', items:[
     'Working — on-campus, off-campus, CPT, OPT','Traveling outside the US','Changing schools or majors','"Is this allowed?" — always ask before you assume'
@@ -405,9 +431,21 @@ function render(){
     p.items.forEach(function(it, ii){
       var checked = !!state.phase[pi+'-'+ii];
       var cid = 'z30-p'+pi+'-'+ii;
+      var key = pi+'-'+ii;
+      var steps = CTA_STEPS[key];
       html += '<div class="z30-item'+(checked?' z30-checked':'')+'">';
-      html += '<input type="checkbox" id="'+cid+'" data-phase-item="'+pi+'-'+ii+'" '+(checked?'checked':'')+'>';
+      html += '<div class="z30-item-main">';
+      html += '<input type="checkbox" id="'+cid+'" data-phase-item="'+key+'" '+(checked?'checked':'')+'>';
       html += '<label for="'+cid+'">'+esc(itemText(pi, ii))+'</label>';
+      html += '</div>';
+      if(steps){
+        html += '<button type="button" class="z30-cta-btn" data-cta-toggle="'+key+'">Show me exactly how ↓</button>';
+        html += '<div class="z30-cta-panel" id="z30-cta-'+key+'">';
+        steps.forEach(function(s, si){
+          html += '<div class="z30-cta-step"><div class="z30-cta-num">'+(si+1)+'</div><div>'+esc(s)+'</div></div>';
+        });
+        html += '</div>';
+      }
       html += '</div>';
     });
     html += '</div></div>';
@@ -462,6 +500,14 @@ function render(){
     if(!allDone && !opened){ pe.classList.add('z30-open'); opened = true; }
   });
   if(!opened && phaseEls.length) phaseEls[0].classList.add('z30-open');
+
+  mount.querySelectorAll('[data-cta-toggle]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-cta-toggle');
+      var panel = document.getElementById('z30-cta-'+key);
+      if(panel) panel.classList.toggle('z30-cta-open');
+    });
+  });
 
   mount.querySelectorAll('[data-phase-item]').forEach(function(cb){
     cb.addEventListener('change', function(){
