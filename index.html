@@ -202,7 +202,9 @@ var PHASES = [
     'Open a bank account (passport + I-20 + proof of address)',
     'Get a debit card and download the banking app',
     'Get a prepaid SIM — month-to-month, no 2-year contract',
-    "Ask about your school's student transit pass before buying anything else"
+    "Ask about your school's student transit pass before buying anything else",
+    'Check your I-94 record at i94.cbp.dhs.gov and save a copy',
+    'Moved? F-1 / M-1: tell your DSO within 10 days. J-1: ask your sponsor officer'
   ]},
   { day:'Week 2', name:'Administrative & Safety', items:[
     'Check your school email for health insurance enrollment details',
@@ -227,6 +229,12 @@ var PHASES = [
     'Double-check your I-20 matches your program and note your graduation date'
   ]}
 ];
+
+// Items shown to students only (other visa types have their own I-94 line)
+var STUDENT_ONLY = {'2-6':true, '2-7':true};
+function visible(pi, ii){
+  return (state.category || 'student') === 'student' || !STUDENT_ONLY[pi+'-'+ii];
+}
 
 var CATEGORIES = [
   {id:'student', label:'F-1 / M-1 / J-1', sub:'Student'},
@@ -340,31 +348,30 @@ function itemText(pi, ii){
 
 function totalItems(){
   var n = 0;
-  PHASES.forEach(function(p){ n += p.items.length; });
+  PHASES.forEach(function(p,pi){
+    p.items.forEach(function(it,ii){ if(visible(pi,ii)) n++; });
+  });
   return n;
 }
 function checkedCount(){
   var n = 0;
   PHASES.forEach(function(p,pi){
-    p.items.forEach(function(it,ii){ if(state.phase[pi+'-'+ii]) n++; });
+    p.items.forEach(function(it,ii){ if(visible(pi,ii) && state.phase[pi+'-'+ii]) n++; });
   });
   return n;
 }
 
 function loadState(cb){
-  if(!window.storage){ cb(); return; }
-  window.storage.get(STORAGE_KEY).then(function(res){
-    if(res && res.value){
-      try{ state = JSON.parse(res.value); }catch(e){ state = {phase:{}, category:'student'}; }
-      if(!state.category) state.category = 'student';
-      if(!state.phase) state.phase = {};
-    }
-    cb();
-  }).catch(function(){ cb(); });
+  try{
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(saved) state = saved;
+  }catch(e){}
+  if(!state.category) state.category = 'student';
+  if(!state.phase) state.phase = {};
+  cb();
 }
 function saveState(){
-  if(!window.storage) return;
-  window.storage.set(STORAGE_KEY, JSON.stringify(state)).catch(function(){});
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
 }
 
 function refreshStamp(){
@@ -378,9 +385,9 @@ function refreshStamp(){
 }
 function refreshPhaseBar(pi){
   var p = PHASES[pi];
-  var pDone = 0;
-  p.items.forEach(function(it,ii){ if(state.phase[pi+'-'+ii]) pDone++; });
-  var pPct = p.items.length ? Math.round(pDone/p.items.length*100) : 0;
+  var pDone = 0, pTotal = 0;
+  p.items.forEach(function(it,ii){ if(!visible(pi,ii)) return; pTotal++; if(state.phase[pi+'-'+ii]) pDone++; });
+  var pPct = pTotal ? Math.round(pDone/pTotal*100) : 0;
   var bar = mount.querySelector('.z30-phase[data-phase="'+pi+'"] .z30-phase-progress-mini > div');
   if(bar) bar.style.width = pPct+'%';
 }
@@ -417,9 +424,9 @@ function render(){
   html += '</div>';
   html += '<div class="z30-phase-track">';
   PHASES.forEach(function(p, pi){
-    var pDone = 0;
-    p.items.forEach(function(it,ii){ if(state.phase[pi+'-'+ii]) pDone++; });
-    var pPct = p.items.length ? Math.round(pDone/p.items.length*100) : 0;
+    var pDone = 0, pTotal = 0;
+    p.items.forEach(function(it,ii){ if(!visible(pi,ii)) return; pTotal++; if(state.phase[pi+'-'+ii]) pDone++; });
+    var pPct = pTotal ? Math.round(pDone/pTotal*100) : 0;
     html += '<div class="z30-phase" data-phase="'+pi+'">';
     html += '<div class="z30-phase-head">';
     html += '<div class="z30-phase-num">'+(pi+1)+'</div>';
@@ -429,6 +436,7 @@ function render(){
     html += '</div>';
     html += '<div class="z30-phase-items">';
     p.items.forEach(function(it, ii){
+      if(!visible(pi,ii)) return;
       var checked = !!state.phase[pi+'-'+ii];
       var cid = 'z30-p'+pi+'-'+ii;
       var key = pi+'-'+ii;
@@ -496,7 +504,7 @@ function render(){
   var opened = false;
   phaseEls.forEach(function(pe){
     var pi = pe.getAttribute('data-phase');
-    var allDone = PHASES[pi].items.every(function(it,ii){ return state.phase[pi+'-'+ii]; });
+    var allDone = PHASES[pi].items.every(function(it,ii){ return !visible(pi,ii) || state.phase[pi+'-'+ii]; });
     if(!allDone && !opened){ pe.classList.add('z30-open'); opened = true; }
   });
   if(!opened && phaseEls.length) phaseEls[0].classList.add('z30-open');
